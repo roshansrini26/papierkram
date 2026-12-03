@@ -1,4 +1,4 @@
-""""""
+"""Build chat and embedding model"""
 
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
