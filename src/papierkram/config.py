@@ -19,11 +19,11 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama"] = "ollama"
     llm_model: str = "llama3.1:8b"
     llm_temperature: float = 0.2
-    embedding_model: str = "nomic-embed-test"
+    embedding_model: str = "nomic-embed-text"
     ollama_base_url: str = "http://localhost:11434"
 
     # retrieval and chunking
-    top_k: int = 5
+    top_k: int = 6
     chunk_max_chars: int = 800
     chunk_overlap_sentences: int = 2
 

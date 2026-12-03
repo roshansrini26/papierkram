@@ -2,9 +2,9 @@ import hashlib
 from pathlib import Path
 
 
-def hash_text(test: str) -> str:
+def hash_text(text: str) -> str:
     """Hash a string using SHA256 and return the hexadecimal digest."""
-    return hashlib.sha256(test.encode("utf-8")).hexdigest()
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def hash_file(file_path: Path) -> str:
