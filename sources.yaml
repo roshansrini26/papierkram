@@ -1,0 +1,20 @@
+# Official pages for the knowledge base. Public URLs, so this file is committed.
+- name: rundfunkbeitrag-studierende
+  url: https://www.rundfunkbeitrag.de/studierende
+  topic: rundfunkbeitrag
+
+- name: rundfunkbeitrag-befreiung
+  url: https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen
+  topic: rundfunkbeitrag
+
+- name: tk-studierende
+  url: https://www.tk.de/techniker/versicherung/gut-versichert-in-jeder-lebenslage/versichert-als-studierende-2004990
+  topic: tk
+
+- name: tk-kvds
+  url: https://www.tk.de/techniker/versicherung/gut-versichert-in-jeder-lebenslage/versichert-als-studierende/student-krankenversicherung-kvds-ab-2131470
+  topic: tk
+
+- name: hamburg-anmeldung-ausland
+  url: https://www.hamburg.de/service/info/111142065/n0/
+  topic: anmeldung
