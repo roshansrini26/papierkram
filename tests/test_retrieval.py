@@ -1,6 +1,7 @@
 from papierkram.retrieval.bm25 import BM25Index, tokenize
 from papierkram.retrieval.fusion import interleave_by_source, reciprocal_rank_fusion
 from papierkram.retrieval.hybrid import HybridRetriever
+from papierkram.retrieval.models import Chunk
 from tests.conftest import FakeEmbeddings, FakeVectorStore
 
 # ---------- BM25 ----------
@@ -17,6 +18,11 @@ def test_bm25_finds_exact_term(sample_chunks):
 
 def test_bm25_leaves_out_chunks_with_no_matching_word(sample_chunks):
     assert BM25Index(sample_chunks).search("Katze", n=5) == []
+
+
+def test_bm25_can_be_limited_to_sources(sample_chunks):
+    # "Studierende" appears in a rundfunkbeitrag chunk and in the tk chunk.
+    assert BM25Index(sample_chunks).search("Studierende", n=5, allowed_sources={"tk"}) == ["tk-0"]
 
 
 def test_bm25_on_empty_index_returns_nothing():
@@ -54,11 +60,6 @@ def test_interleave_keeps_rank_order_within_a_source(sample_chunks):
     assert rb == ["rb-0", "rb-1", "rb-2"][: len(rb)]
 
 
-def test_interleave_respects_allowed_sources(sample_chunks):
-    selected = interleave_by_source(sample_chunks, k=5, allowed_sources={"tk"})
-    assert [c.id for c in selected] == ["tk-0"]
-
-
 def test_interleave_returns_fewer_than_k_when_chunks_run_out(sample_chunks):
     assert len(interleave_by_source(sample_chunks, k=50)) == len(sample_chunks)
 
@@ -90,3 +91,22 @@ def test_refresh_picks_up_new_chunks(sample_chunks):
     store._chunks = sample_chunks
     retriever.refresh()
     assert retriever.size == len(sample_chunks)
+
+
+def test_filtered_source_is_found_even_outside_the_top_candidates():
+    rb_chunks = [
+        Chunk(
+            id=f"rb-{i}",
+            source="rundfunkbeitrag",
+            chunk_index=i,
+            text=f"Antrag auf Befreiung vom Rundfunkbeitrag, Beispiel {i}",
+        )
+        for i in range(6)
+    ]
+    tk_chunk = Chunk(id="tk-0", source="tk", chunk_index=0, text="Antrag auf Familienversicherung bei der TK")
+    store = FakeVectorStore([*rb_chunks, tk_chunk], dense_ranking=[c.id for c in rb_chunks])
+    retriever = HybridRetriever(store, FakeEmbeddings())
+
+    results = retriever.retrieve("Antrag Befreiung", k=1, allowed_sources={"tk"})
+
+    assert [c.id for c in results] == ["tk-0"]

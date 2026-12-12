@@ -25,10 +25,10 @@ class HybridRetriever:
 
     def retrieve(self, query: str, k: int, allowed_sources: set[str] | None = None) -> list[Chunk]:
         n = k * self._multiplier
-        dense_ids = self._store.search(self._embeddings.embed_query(query), n)
-        sparse_ids = self._bm25.search(query, n)
+        dense_ids = self._store.search(self._embeddings.embed_query(query), n, allowed_sources)
+        sparse_ids = self._bm25.search(query, n, allowed_sources)
 
         merged_ids = reciprocal_rank_fusion([dense_ids, sparse_ids])
 
         ranked = [self._chunks_by_id[i] for i in merged_ids if i in self._chunks_by_id]
-        return interleave_by_source(ranked, k, allowed_sources)
+        return interleave_by_source(ranked, k)

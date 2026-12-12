@@ -24,8 +24,13 @@ class FakeVectorStore:
     def all_chunks(self) -> list[Chunk]:
         return self._chunks
 
-    def search(self, query_vector: list[float], n: int) -> list[str]:
-        return self._dense_ranking[:n]
+    def search(self, query_vector: list[float], n: int, allowed_sources: set[str] | None = None) -> list[str]:
+        """Like Chroma: filter by source first, then cut to n."""
+        source_of = {c.id: c.source for c in self._chunks}
+        ids = [
+            i for i in self._dense_ranking if allowed_sources is None or source_of.get(i) in allowed_sources
+        ]
+        return ids[:n]
 
 
 class FakeLLM:
