@@ -17,7 +17,7 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[str]:
     return sorted(scores, key=lambda doc_id: scores[doc_id], reverse=True)
 
 
-def interleave_by_source(chunks: list[Chunk], k: int, allowed_sources: set[str] | None = None) -> list[Chunk]:
+def interleave_by_source(chunks: list[Chunk], k: int) -> list[Chunk]:
     """Pick up to k chunks, taking one from each source in turn (round robin),
     so a single long document cannot fill every slot.
 
@@ -25,8 +25,6 @@ def interleave_by_source(chunks: list[Chunk], k: int, allowed_sources: set[str] 
     """
     by_source: dict[str, list[Chunk]] = defaultdict(list)
     for chunk in chunks:
-        if allowed_sources and chunk.source not in allowed_sources:
-            continue
         by_source[chunk.source].append(chunk)
 
     selected: list[Chunk] = []

@@ -9,7 +9,9 @@ from papierkram.retrieval.models import Chunk
 class VectorStore(Protocol):
     def all_chunks(self) -> list[Chunk]: ...
 
-    def search(self, query_vector: list[float], n: int) -> list[str]: ...
+    def search(
+        self, query_vector: list[float], n: int, allowed_sources: set[str] | None = None
+    ) -> list[str]: ...
 
 
 class ChromaVectorStore:
@@ -32,10 +34,12 @@ class ChromaVectorStore:
             for chunk_id, text, meta in zip(items["ids"], items["documents"], items["metadatas"], strict=True)
         ]
 
-    def search(self, query_vector: list[float], n: int) -> list[str]:
+    def search(self, query_vector: list[float], n: int, allowed_sources: set[str] | None = None) -> list[str]:
+        """IDs of the n chunks nearest to the query vector. With allowed_sources, Chroma filters first."""
         if self._collection.count() == 0:
             return []
-        result = self._collection.query(query_embeddings=[query_vector], n_results=n)
+        where = {"source": {"$in": sorted(allowed_sources)}} if allowed_sources else None
+        result = self._collection.query(query_embeddings=[query_vector], n_results=n, where=where)
         return result["ids"][0]
 
     def add(self, chunks: list[Chunk], vectors: list[list[float]], page_metadata: dict[str, str]) -> None:
