@@ -1,0 +1,149 @@
+- id: q01
+  question: Where can I find my Rundfunkbeitrag number?
+  type: lookup                    # lookup | combine | partial | not_in_sources
+  expected_source: rundfunkbeitrag-befreiung
+  evidence:
+    - "9-stellige Beitragsnummer"
+  expected_answer: >
+    On the Anmeldebestätigung, on your bank statement, on the payment request,
+    or at the top right of letters from the Beitragsservice.
+
+- id: q02
+  question: How long can I live in Hamburg after arriving before I must register my address?
+  type: combine
+  expected_source: hamburg-anmeldung-ausland
+  evidence:
+    - "länger als 3 Monate"
+    - "spätestens 2 Wochen nach Ihrem Umzug"
+  expected_answer: >
+    If you plan to stay in Hamburg for more than 3 months, you must register,
+    at the latest 2 weeks after moving in.
+
+- id: q03
+  question: Is there a fee for city registration in Hamburg?
+  type: lookup
+  expected_source: hamburg-anmeldung-ausland
+  evidence:
+    - "16,00 EUR"
+  expected_answer: >
+    Yes, 16,00 EUR. The page notes the fee may rise from 1 January 2027.
+
+- id: q04
+  question: What documents do I need for city registration (Anmeldung) in Hamburg?
+  type: lookup
+  expected_source: hamburg-anmeldung-ausland
+  evidence:
+    - "Ausweisdokument"
+    - "Wohnungsgeberbestätigung"
+  expected_answer: >
+    A valid ID document (passport or ID card), plus your electronic residence permit if you have one;
+    a Wohnungsgeberbestätigung (confirmation from the person providing the flat) with their name and
+    address, the move-in date, the flat's address and the names of everyone moving in; and civil status
+    certificates in the original (for example birth or marriage certificate), if needed with an apostille
+    or legalisation and a sworn translation. A rental contract does NOT replace the Wohnungsgeberbestätigung.
+
+- id: q05
+  question: Does only the owner need to sign the Wohnungsgeberbestätigung, or can another person on the contract sign it?
+  type: partial
+  expected_source: hamburg-anmeldung-ausland
+  evidence:
+    - "wenn dieser nicht Eigentümer ist"
+  expected_answer: >
+    The sources don't say who must sign. They only show that the Wohnungsgeber can be someone
+    other than the owner (then the owner's name must also be given). Ask the registration office
+    (appointment via 115) to be sure.
+
+- id: q06
+  question: How much Rundfunkbeitrag does each apartment have to pay?
+  type: lookup
+  expected_source: rundfunkbeitrag-studierende
+  evidence:
+    - "18,36 Euro"
+    - "unabhängig davon, wie viele Personen"
+  expected_answer: >
+    18,36 euros per month per apartment, no matter how many people live there or how many
+    devices they use. In a WG only one person has to register and pay, and the WG can share
+    the cost. A room in a student residence that opens onto a shared corridor counts as its
+    own apartment and pays the full 18,36 euros.
+
+- id: q07
+  question: If I move out of my apartment, what do I need to do about my Rundfunkbeitrag number?
+  type: not_in_sources
+  expected_source: none
+  evidence: []
+  expected_answer: >
+    The sources don't cover moving out or changing address. The assistant should say so
+    and point to the Beitragsservice instead of guessing.
+
+- id: q08
+  question: Is there a helpline or contact for the Rundfunkbeitrag?
+  type: not_in_sources
+  expected_source: none
+  evidence: []
+  expected_answer: >
+    The sources don't list a phone number or contact. The assistant should say so and not
+    invent a number.
+
+- id: q09a
+  question: Another person in my WG already pays the Rundfunkbeitrag. What do I need to do?
+  type: lookup
+  expected_source: rundfunkbeitrag-studierende
+  evidence:
+    - "Pro Wohnung muss nur eine volljährige Person angemeldet sein"
+  expected_answer: >
+    Only one adult per apartment has to be registered and pay; the WG decides who.
+    All other residents who are already registered can deregister (abmelden).
+
+- id: q09b
+  question: What happens if I don't pay the Rundfunkbeitrag?
+  type: partial
+  expected_source:
+    - rundfunkbeitrag-studierende
+    - rundfunkbeitrag-befreiung
+  evidence:
+    - "Festsetzungsbescheid entspricht einem vollstreckbaren Titel"
+  expected_answer: >
+    The sources only define two terms: a Festsetzungsbescheid is an enforceable title and the
+    precondition for Zwangsvollstreckung, which is enforcement by the responsible authority or
+    a bailiff. They do not describe the steps, deadlines or extra fees. The assistant should
+    say that and not invent a process.
+
+- id: q10
+  question: How can an international student get an exemption from the Rundfunkbeitrag?
+  type: combine
+  expected_source: rundfunkbeitrag-studierende
+  evidence:
+    - "Internationale Studierende"
+    - "Studierende aus EU-Mitgliedstaaten"
+  expected_answer: >
+    As a rule, they can't. International students had to prove they have enough money to
+    get their residence permit, so a hardship exemption is usually not possible. EU students
+    usually can't either, except as a special hardship case if they receive a study grant
+    from their home country that is comparable to BAföG. (The general rule: students can
+    only be exempted if they receive BAföG.)
+
+- id: q11
+  question: Ich bekomme BAföG und wohne in einer WG. Muss ich den Rundfunkbeitrag zahlen?
+  type: combine
+  expected_source:
+    - rundfunkbeitrag-studierende
+    - rundfunkbeitrag-befreiung
+  evidence:
+    - "kann sich auf Antrag vom Rundfunkbeitrag befreien lassen"
+    - "nicht automatisch"
+  expected_answer: >
+    Yes, unless you apply for an exemption. With BAföG, and not living with your parents,
+    you can apply to be exempted, but it is not automatic: you must fill in the application
+    and send it with proof. The exemption covers you (and a spouse), not your flatmates.
+
+- id: q12
+  question: How often do I have to pay the Rundfunkbeitrag, and how much each time?
+  type: lookup
+  expected_source:
+    - rundfunkbeitrag-studierende
+    - rundfunkbeitrag-befreiung
+  evidence:
+    - "55,08 Euro"
+  expected_answer: >
+    18,36 euros per month, usually paid every three months: 55,08 euros per quarter. You can
+    also pay 110,16 euros every six months or 220,32 euros once a year, in advance.
