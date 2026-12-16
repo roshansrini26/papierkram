@@ -36,7 +36,13 @@ class FakeExtractor:
     """Stands in for the chat model: hands back a prepared ModelAnswer and records the prompt."""
 
     def __init__(self, **facts):
-        defaults = {"letter_type": "payment_request", "sender": None, "deadline": None, "amount": None}
+        defaults = {
+            "letter_type": "payment_request",
+            "sender": None,
+            "action_deadline": None,
+            "objection_period": None,
+            "amount": None,
+        }
         self.answer = ModelAnswer(**(defaults | facts))
         self.last_prompt = ""
 
@@ -56,37 +62,49 @@ def extract(**facts):
 def test_facts_in_the_letter_are_kept_and_converted():
     fields = extract(
         sender="ARD ZDF Deutschlandradio Beitragsservice",  # broken over two lines in the letter
-        deadline="15.01.2027",
+        action_deadline="15.01.2027",
         amount="1.255,08 Euro",
     )
     assert fields.sender == "ARD ZDF Deutschlandradio Beitragsservice"
-    assert fields.deadline == date(2027, 1, 15)
+    assert fields.action_deadline == date(2027, 1, 15)
     assert fields.amount == Decimal("1255.08")
     assert fields.references == {"Beitragsnummer": "123 456 789"}
     assert fields.not_found == []
 
 
 def test_an_invented_deadline_is_dropped_and_reported():
-    fields = extract(deadline="31.01.2027")
-    assert fields.deadline is None
-    assert fields.deadline_text is None
-    assert fields.not_found == ["deadline"]
+    fields = extract(action_deadline="31.01.2027")
+    assert fields.action_deadline is None
+    assert fields.action_deadline_text is None
+    assert fields.not_found == ["action_deadline"]
 
 
 def test_a_missing_fact_is_not_reported_as_invented():
     assert extract(amount=None, sender="").not_found == []
 
 
-def test_a_period_is_kept_as_text_when_there_is_no_date():
-    """Losing "innerhalb eines Monats" would hide the objection deadline, so the words are kept."""
-    fields = extract(deadline="innerhalb eines Monats")
-    assert fields.deadline is None
-    assert fields.deadline_text == "innerhalb eines Monats"
+def test_both_deadlines_are_kept_side_by_side():
+    """With one field, llama3.1:8b returned the payment date in only 5 of 15 runs on a letter like this."""
+    fields = extract(action_deadline="15.01.2027", objection_period="innerhalb eines Monats")
+    assert fields.action_deadline == date(2027, 1, 15)
+    assert fields.objection_period == "innerhalb eines Monats"
+
+
+def test_an_invented_objection_period_is_dropped_and_reported():
+    fields = extract(objection_period="innerhalb von zwei Wochen")
+    assert fields.objection_period is None
+    assert fields.not_found == ["objection_period"]
+
+
+def test_an_action_deadline_without_a_date_is_kept_as_text():
+    fields = extract(action_deadline="innerhalb eines Monats")
+    assert fields.action_deadline is None
+    assert fields.action_deadline_text == "innerhalb eines Monats"
 
 
 def test_a_real_but_wrong_date_is_not_caught():
     """A known gap, written down as a test: the letter's own date passes the check. The user confirms."""
-    assert extract(deadline="02.12.2026").deadline == date(2026, 12, 2)
+    assert extract(action_deadline="02.12.2026").action_deadline == date(2026, 12, 2)
 
 
 def test_the_model_only_sees_the_redacted_letter():

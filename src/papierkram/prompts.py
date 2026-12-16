@@ -26,7 +26,7 @@ Answer:"""
 EXTRACT_PROMPT = """Read this German official letter and fill in the fields.
 
 Rules:
-- Copy sender, deadline and amount exactly as they are written in the letter. Do not translate, \
+- Copy every value except letter_type exactly as it is written in the letter. Do not translate, \
 reformat or calculate anything.
 - If the letter does not state something, use null. Never guess.
 - Words in square brackets such as [NAME] or [IBAN] are masked personal data. Ignore them.
@@ -37,8 +37,9 @@ Fields:
 decision (Bescheid), document_request (asks for documents or information), \
 information (nothing to do), other
 - sender: the office or company that wrote the letter, without its address
-- deadline: the date by which the recipient must act. Not the date of the letter. \
-If the letter gives a period instead of a date, copy the words for the period.
+- action_deadline: the date by which the recipient must pay, reply or send something. \
+Not the date of the letter, and not the time allowed for an objection (Widerspruch, Einspruch).
+- objection_period: the words that say how long the recipient has to object (Widerspruch, Einspruch)
 - amount: the total the recipient has to pay, with its currency
 
 Letter:
