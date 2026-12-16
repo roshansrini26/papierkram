@@ -47,7 +47,8 @@ class ModelAnswer(BaseModel):
 
     letter_type: LetterType
     sender: str | None
-    deadline: str | None
+    action_deadline: str | None
+    objection_period: str | None
     amount: str | None
 
 
@@ -56,8 +57,9 @@ class LetterFields(BaseModel):
 
     letter_type: LetterType  # the model's judgement: there is no wording to check it against
     sender: str | None = None
-    deadline: date | None = None
-    deadline_text: str | None = None  # set without `deadline` for "innerhalb eines Monats" and the like
+    action_deadline: date | None = None  # pay, reply or send something by this date
+    action_deadline_text: str | None = None  # kept even if it is not a date: "innerhalb von 14 Tagen"
+    objection_period: str | None = None  # words only: the end date depends on when the letter arrived
     amount: Decimal | None = None
     amount_text: str | None = None
     references: dict[str, str] = Field(default_factory=dict)  # {"Beitragsnummer": "123 456 789"}
@@ -121,7 +123,7 @@ def extract_fields(letter: Redacted, llm: BaseChatModel) -> LetterFields:
 
     found: dict[str, str] = {}
     not_found: list[str] = []
-    for name in ("sender", "deadline", "amount"):
+    for name in ("sender", "action_deadline", "objection_period", "amount"):
         value = (getattr(answer, name) or "").strip()
         if not value:
             continue
@@ -133,8 +135,9 @@ def extract_fields(letter: Redacted, llm: BaseChatModel) -> LetterFields:
     return LetterFields(
         letter_type=answer.letter_type,
         sender=found.get("sender"),
-        deadline=parse_date(found.get("deadline", "")),
-        deadline_text=found.get("deadline"),
+        action_deadline=parse_date(found.get("action_deadline", "")),
+        action_deadline_text=found.get("action_deadline"),
+        objection_period=found.get("objection_period"),
         amount=parse_amount(found.get("amount", "")),
         amount_text=found.get("amount"),
         references=find_references(letter.text),
