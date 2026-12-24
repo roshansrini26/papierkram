@@ -13,6 +13,7 @@ def get_chat_model(settings: Settings) -> BaseChatModel:
         return ChatOllama(
             model=settings.llm_model,
             temperature=settings.llm_temperature,
+            num_ctx=settings.llm_num_ctx,
             base_url=settings.ollama_base_url,
         )
     raise ValueError(f"Unknown LLM provider: {settings.llm_provider}")

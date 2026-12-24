@@ -14,7 +14,18 @@ IMAGE_TYPES = {".png", ".jpg", ".jpeg"}
 OCR_LANGUAGE = "deu"  # Tesseract's German model: knows ä, ö, ü, ß and German words
 OCR_DPI = 300  # PDF pages are rendered at this resolution before OCR; below ~200, small print gets misread
 MIN_TEXT_PER_PAGE = 50  # a PDF page with less embedded text than this is treated as a scan
+MAX_PAGES = 10  # OCR takes seconds per page, so a 500-page PDF would block the server
 A4_WIDTH_POINTS = 595  # PDF sizes are in points (1/72 inch); an A4 page is 595 points wide
+
+
+def open_image(data: bytes) -> Image.Image:
+    """Open an uploaded image. Damaged files, and tiny files that unpack to huge images, are a ValueError."""
+    try:
+        image = Image.open(io.BytesIO(data))
+        image.load()  # open() only reads the header; load() reads the pixels and finds a cut-off file
+    except (OSError, Image.DecompressionBombError) as error:
+        raise ValueError("the image is damaged or too large to open") from error
+    return image
 
 
 def ocr_image(image: Image.Image) -> str:
@@ -35,8 +46,15 @@ def render_dpi(page_width_points: float) -> int:
 
 def pdf_to_text(data: bytes) -> str:
     """Read every page of a PDF. A page with real embedded text is read directly; a scanned page is OCR'd."""
+    try:
+        document = pymupdf.open(stream=data, filetype="pdf")
+    except pymupdf.FileDataError as error:
+        raise ValueError("the PDF is damaged") from error
+
     pages: list[str] = []
-    with pymupdf.open(stream=data, filetype="pdf") as document:
+    with document:
+        if len(document) > MAX_PAGES:
+            raise ValueError(f"the PDF has {len(document)} pages, the limit is {MAX_PAGES}")
         for page in document:
             text = page.get_text()
             if len(text.strip()) < MIN_TEXT_PER_PAGE:
@@ -52,7 +70,7 @@ def read_letter(data: bytes, filename: str) -> str:
     if suffix == ".pdf":
         text = pdf_to_text(data)
     elif suffix in IMAGE_TYPES:
-        text = ocr_image(Image.open(io.BytesIO(data)))
+        text = ocr_image(open_image(data))
     else:
         raise ValueError(f"unsupported file type {suffix or '(none)'}: upload a PDF, PNG or JPG")
 
