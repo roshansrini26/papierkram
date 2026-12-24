@@ -63,6 +63,29 @@ def test_scanned_pdf_is_read_with_ocr():
     assert "55,08" in read_letter(document.tobytes(), "scan.pdf")
 
 
+@pytest.mark.parametrize("filename", ["letter.pdf", "letter.png"])
+def test_a_damaged_file_raises_value_error(filename):
+    with pytest.raises(ValueError, match="damaged"):
+        read_letter(b"not really a letter", filename)
+
+
+def test_a_tiny_file_that_unpacks_to_a_huge_image_is_refused():
+    """A "decompression bomb": under 100 KB as a file, 400 million pixels in memory."""
+    buffer = io.BytesIO()
+    Image.new("1", (20_000, 20_000)).save(buffer, format="PNG")
+    assert len(buffer.getvalue()) < 100_000
+    with pytest.raises(ValueError, match="too large"):
+        read_letter(buffer.getvalue(), "bomb.png")
+
+
+def test_a_pdf_with_too_many_pages_is_refused():
+    document = pymupdf.open()
+    for _ in range(ocr.MAX_PAGES + 1):
+        document.new_page()
+    with pytest.raises(ValueError, match="pages"):
+        read_letter(document.tobytes(), "book.pdf")
+
+
 def test_unsupported_file_type_raises():
     with pytest.raises(ValueError, match="unsupported file type"):
         read_letter(b"not a letter", "brief.docx")

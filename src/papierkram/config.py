@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama"] = "ollama"
     llm_model: str = "llama3.1:8b"
     llm_temperature: float = 0.2
+    llm_num_ctx: int = 8192  # number of tokens the model can see at once; 8k is the max for llama3.1:8b
     embedding_model: str = "nomic-embed-text"
     ollama_base_url: str = "http://localhost:11434"
 
